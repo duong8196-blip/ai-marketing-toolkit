@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ chiến dịch • Marketing Toolkit</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5ef;color:#183830;font:16px/1.5 system-ui;margin:5vw auto;padding:0 18px;max-width:920px}
+small{font-weight:700;letter-spacing:.12em;color:#337461}h1{font-size:clamp(32px,6vw,56px);letter-spacing:-.05em;margin:6px 0}h2{font-size:20px;margin:0 0 14px}
+section{background:white;border:1px solid #dce4db;padding:clamp(16px,3vw,30px);border-radius:18px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:14px}
+label,b{display:block;font-size:14px}input,textarea,button,select{font:inherit;color:inherit;width:100%;padding:11px;border:1px solid #becfc5;border-radius:9px;margin:6px 0}
+textarea{resize:vertical}button{background:#135844;color:white;cursor:pointer;width:auto;padding-inline:22px}
+#results{background:#123f35;color:#e0ffb3;padding:18px;border-radius:12px;margin-top:16px;font-size:21px;overflow-wrap:anywhere}b{color:white;font-weight:500}p{font-size:14px}
+</style>
+<small>MARKETING TOOLKIT &nbsp; / &nbsp; VN</small>
+<h1>Sổ chiến dịch</h1>
+Dữ liệu mẫu có thể chỉnh sửa · Chạy ngoại tuyến · Đơn vị VND
+<section><h2>01 &nbsp; Hiệu quả quảng cáo</h2>
+<div class="grid" id="numbers">
+<label>Chi phí quảng cáo<input type="number" min="0" value="2000000"></label>
+<label>Doanh thu quy đổi<input type="number" min="0" value="7000000"></label>
+<label>Số đơn hàng<input type="number" min="0" value="50"></label>
+<label>Biên trước quảng cáo (%)<input type="number" min="0" max="100" step="any" value="40"></label>
+</div>
+<div id="results" class="grid" aria-live="polite"></div>
+<p>Biên trước quảng cáo là tỷ lệ doanh thu còn lại sau khi trừ các chi phí biến đổi khác. Phần còn lại sau quảng cáo chưa trừ chi phí cố định. Dấu — nghĩa là không tính được.</p></section>
+<section><h2>02 &nbsp; Tạo liên kết UTM</h2>
+<form id="links"><label>Trang đích<input type="url" required value="https://example.com/shop?lang=vi"></label>
+<div class="grid"><label>Nguồn<input required value="facebook"></label><label>Kênh<input required value="paid_social"></label><label>Chiến dịch<input required value="tet_2027"></label></div>
+<button>Tạo liên kết</button></form>
+<textarea id="urlOut" aria-label="Liên kết kết quả" readonly rows="3" placeholder="Liên kết sẽ hiện ở đây"></textarea></section>
+<section><h2>03 &nbsp; Soạn yêu cầu cho AI</h2>
+<select aria-label="Mục tiêu" id="task"><option>Đề xuất 2 thử nghiệm để giảm chi phí mỗi đơn.</option><option>Kiểm tra khoảng cách đến điểm hòa vốn và đề xuất cách cải thiện.</option><option>Viết báo cáo tuần ngắn gọn và liệt kê dữ liệu còn thiếu.</option></select>
+<textarea aria-label="Yêu cầu cho AI" id="promptOut" rows="6" readonly></textarea>
+<p>Sao chép nội dung sang công cụ AI bạn chọn sau khi kiểm tra dữ liệu. Trang này không tự gửi thông tin.</p></section>
+<script src="toolkit.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+function refresh(){
+  const values=Array.from(document.querySelectorAll("#numbers input"),n=>n.valueAsNumber);
+  const box=el("results");
+  box.replaceChildren();
+  try{
+    const m=metrics(...values);
+    for(const [name,value,unit] of [["ROAS",m.roas,"×"],["Chi phí / đơn",m.cpa," ₫"],["ROAS hòa vốn",m.target,"×"],["Còn lại sau ads",m.net," ₫"]]){
+      const tile=document.createElement("div"), label=document.createElement("b");
+      label.textContent=name;
+      tile.append(label,value===null?"—":value.toLocaleString("vi-VN",{maximumFractionDigits:2})+unit);
+      box.append(tile);
+    }
+    const [s,r,o,p]=values;
+    el("promptOut").value="Chi phí quảng cáo "+s+" VND, doanh thu quy đổi "+r+" VND, "+o+" đơn, biên trước quảng cáo "+p+"%. "+el("task").value+" Nêu công thức, tách dữ kiện khỏi giả thuyết và không suy diễn xu hướng từ một kỳ.";
+  }catch(e){box.textContent=e.message;el("promptOut").value=""}
+}
+el("numbers").oninput=el("task").onchange=refresh;
+refresh();
+el("links").oninput=()=>el("urlOut").value="";
+el("links").onsubmit=e=>{
+  e.preventDefault();
+  try{el("urlOut").value=tagged(...Array.from(e.target.querySelectorAll("input"),i=>i.value))}
+  catch(err){el("urlOut").value=err.message}
+};
+</script></html>
